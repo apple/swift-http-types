@@ -12,6 +12,8 @@ A set of version-independent HTTP currency types.
 
 `HTTP2ErrorCode` and `HTTP3ErrorCode` represent the version-specific error codes used to terminate HTTP/2 and HTTP/3 streams and connections.
 
+`HTTPVersion` represents an HTTP version.
+
 ## Getting Started
 
 #### Create a request
