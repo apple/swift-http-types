@@ -212,6 +212,53 @@ extension HTTPField.Name {
         }
     }
 
+    @Test func equalityRespectsIndexingStrategyAndRawBytes() {
+        // Different indexingStrategy on same-order vs reordered fields.
+        let f1 = HTTPField(name: .authorization, value: "secret")
+        var f2 = f1
+        f2.indexingStrategy = .disallow
+        let g = HTTPField(name: .accept, value: "*/*")
+
+        var a = HTTPFields()
+        a.append(f1)
+        a.append(g)
+        var b = HTTPFields()
+        b.append(f2)
+        b.append(g)
+        var c = HTTPFields()
+        c.append(g)
+        c.append(f2)
+
+        #expect(a != b)
+        #expect(b == c)
+        #expect(a != c)
+        #expect(HTTPFields.isEqualByNameIndex(a, b) == (a == b))
+        #expect(HTTPFields.isEqualByNameIndex(b, c) == (b == c))
+        #expect(HTTPFields.isEqualByNameIndex(a, c) == (a == c))
+
+        // Distinct non-UTF-8 raw bytes that both decode `.value` to U+FFFD.
+        let b1 = HTTPField(name: .accept, value: [0x80] as [UInt8])
+        let b2 = HTTPField(name: .accept, value: [0x81] as [UInt8])
+        let h = HTTPField(name: .server, value: "example/1.0")
+
+        var x = HTTPFields()
+        x.append(b1)
+        x.append(h)
+        var y = HTTPFields()
+        y.append(b2)
+        y.append(h)
+        var z = HTTPFields()
+        z.append(h)
+        z.append(b2)
+
+        #expect(x != y)
+        #expect(y == z)
+        #expect(x != z)
+        #expect(HTTPFields.isEqualByNameIndex(x, y) == (x == y))
+        #expect(HTTPFields.isEqualByNameIndex(y, z) == (y == z))
+        #expect(HTTPFields.isEqualByNameIndex(x, z) == (x == z))
+    }
+
     /// Lists long enough and disordered enough that `==` hands off to the by-name index.
     @Test func equalityOfLongHeavilyReorderedLists() {
         func fields(_ pairs: [(String, String)]) -> HTTPFields {
