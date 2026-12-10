@@ -298,6 +298,7 @@ extension HTTPField.Name {
         let responsePseudoHeaderFields: HTTPResponse.PseudoHeaderFields = response.pseudoHeaderFields
         let http2ErrorCode: HTTP2ErrorCode = .cancel
         let http3ErrorCode: HTTP3ErrorCode = .requestCancelled
+        let httpVersion: HTTPVersion = .http2
 
         #expect(isSendable(field))
         #expect(isSendable(indexingStrategy))
@@ -311,6 +312,7 @@ extension HTTPField.Name {
         #expect(isSendable(responsePseudoHeaderFields))
         #expect(isSendable(http2ErrorCode))
         #expect(isSendable(http3ErrorCode))
+        #expect(isSendable(httpVersion))
     }
 
     @Test func requestCoding() throws {
@@ -419,6 +421,7 @@ extension HTTPField.Name {
         #expect(MemoryLayout<HTTPFields>.size == MemoryLayout<AnyObject>.size)
         #expect(MemoryLayout<HTTP2ErrorCode>.size == 4)
         #expect(MemoryLayout<HTTP3ErrorCode>.size == 8)
+        #expect(MemoryLayout<HTTPVersion>.size == 1)
     }
 
     @Test func errorCodes() {
@@ -436,5 +439,15 @@ extension HTTPField.Name {
         let maxRawValue: UInt64 = (1 << 62) - 1
         #expect(HTTP3ErrorCode(rawValue: maxRawValue).rawValue == maxRawValue)
         #expect(HTTP3ErrorCode(rawValue: maxRawValue).description == "0x3fffffffffffffff")
+    }
+
+    @Test func httpVersions() {
+        #expect(HTTPVersion.http1.description == "HTTP/1")
+        #expect(HTTPVersion.http2.description == "HTTP/2")
+        #expect("\(HTTPVersion.http3)" == "HTTP/3")
+
+        #expect(HTTPVersion.http2 == .http2)
+        #expect(HTTPVersion.http3 != .http2)
+        #expect(Set<HTTPVersion>([.http1, .http2, .http3, .http2]).count == 3)
     }
 }
