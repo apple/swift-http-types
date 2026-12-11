@@ -55,8 +55,23 @@ public struct HTTPFields: Sendable {
     /// let contentTypeValue = response.headerFields[.contentType]
     /// ```
     ///
-    /// If multiple fields with the same name exist, they are concatenated with commas (or
+    /// When reading, multiple fields with the same name are concatenated with commas (or
     /// semicolons in the case of the "Cookie" header field).
+    ///
+    /// Setting a value replaces all existing fields with that name. Setting `nil` removes them.
+    /// To set multiple values, use ``subscript(values:)``:
+    ///
+    /// ```swift
+    /// var fields: HTTPFields = [.accept: "text/plain"]
+    /// fields[.accept] = "application/json"
+    /// let replacement = fields[.accept]  // "application/json"
+    ///
+    /// fields[values: .accept] = ["text/plain", "application/json"]
+    /// let combined = fields[.accept]  // "text/plain, application/json"
+    ///
+    /// fields[.accept] = nil
+    /// let remaining = fields[values: .accept]  // []
+    /// ```
     ///
     /// When setting a "Cookie" header field value, it is split into multiple "Cookie" fields by
     /// semicolon.
