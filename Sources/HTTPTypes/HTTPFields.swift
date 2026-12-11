@@ -232,10 +232,10 @@ extension HTTPFields: Equatable {
             // before the current element.
             if pendingLeft.isEmpty {
                 if lhs._fields[index].name == rhs._fields[index].name {
-                    if lhs._fields[index].value == rhs._fields[index].value {
+                    if lhs._fields[index] == rhs._fields[index] {
                         continue
                     } else {
-                        // Same name, different value, and no earlier candidate for either of them.
+                        // Same name, different field, and no earlier candidate for either of them.
                         return false
                     }
                 } else {
