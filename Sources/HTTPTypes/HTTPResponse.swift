@@ -121,8 +121,8 @@ public struct HTTPResponse: Sendable, Hashable {
         }
 
         static func isValidReasonPhrase(_ reasonPhrase: String) -> Bool {
-            reasonPhrase.utf8.allSatisfy {
-                switch $0 {
+            reasonPhrase.unicodeScalars.allSatisfy {
+                switch $0.value {
                 case 0x09, 0x20:
                     return true
                 case 0x21...0x7E, 0x80...0xFF:

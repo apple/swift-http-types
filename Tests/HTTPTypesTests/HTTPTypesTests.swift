@@ -98,6 +98,16 @@ extension HTTPField.Name {
         #expect(response2.headerFields[.server] == "HTTPServer/1.0")
     }
 
+    @Test func statusReasonPhraseLegalization() {
+        #expect(HTTPResponse.Status(code: 200, reasonPhrase: "OK").reasonPhrase == "OK")
+        // U+00E9 is representable in ISO Latin 1 and is preserved.
+        #expect(HTTPResponse.Status(code: 200, reasonPhrase: "caf\u{E9}").reasonPhrase == "caf\u{E9}")
+        // Characters outside ISO Latin 1 are converted into spaces.
+        #expect(HTTPResponse.Status(code: 200, reasonPhrase: "\u{100}").reasonPhrase == " ")
+        #expect(HTTPResponse.Status(code: 200, reasonPhrase: "a\u{1F600}b").reasonPhrase == "a b")
+        #expect(HTTPResponse.Status(code: 200, reasonPhrase: "a\u{7F}b").reasonPhrase == "a b")
+    }
+
     @Test func comparison() {
         let fields1: HTTPFields = [
             .acceptEncoding: "br",
