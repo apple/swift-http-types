@@ -42,6 +42,15 @@ extension HTTPField.Name {
         #expect(fields[values: .acceptEncodingUpper].count == 3)
     }
 
+    @Test func indexedMutationPreservesFieldNameCasing() {
+        var fields: HTTPFields = [.acceptEncodingUpper: "gzip"]
+
+        fields[0].name = .acceptEncodingLower
+
+        #expect(fields[0].name.rawName == "accept-encoding")
+        #expect(fields[.acceptEncodingUpper] == "gzip")
+    }
+
     @Test func contains() {
         var fields = HTTPFields()
         fields[.acceptEncoding] = "gzip"
