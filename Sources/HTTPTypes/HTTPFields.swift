@@ -409,6 +409,7 @@ extension HTTPFields: RangeReplaceableCollection, RandomAccessCollection, Mutabl
         self._fields.isEmpty
     }
 
+    /// Access the field at the given position, preserving the supplied field name's casing.
     @inlinable
     public subscript(position: Int) -> HTTPField {
         get {
@@ -421,12 +422,7 @@ extension HTTPFields: RangeReplaceableCollection, RandomAccessCollection, Mutabl
             guard position >= self.startIndex, position < self.endIndex else {
                 preconditionFailure("setter position: \(position) out of range in HTTPFields")
             }
-            if self._fields[position] == newValue {
-                return
-            }
-            if newValue.name != self._fields[position].name {
-                precondition(!newValue.name.isPseudo, "Pseudo header field \"\(newValue.name)\" disallowed")
-            }
+            precondition(!newValue.name.isPseudo, "Pseudo header field \"\(newValue.name)\" disallowed")
             self._fields[position] = newValue
         }
     }
